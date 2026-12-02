@@ -12,7 +12,7 @@ People rarely ask about insurance in the words a policy uses. This demo searches
 
 MRR (mean reciprocal rank) scores 1 when the right FAQ is first, 1/2 when it is second, and so on, and 0 when it is not in the top 10.
 
-Semantic search wins on everyday wording. Asked "I quit vaping last year. Can I get cheaper rates?", keyword search puts "How much life insurance do I need?" first, while semantic search goes straight to "Smoker and non-smoker rates". Keyword search wins on exact terms: for "irrevocable beneficiary" it ranks "Changing your beneficiary" first, where semantic search puts it second. Hybrid search gets both of those right, but overall it only ties semantic search here, likely because just 3 of the 28 questions use exact policy terms.
+Semantic search wins on everyday wording. Asked "I quit vaping last year. Can I get cheaper rates?", keyword search puts "How much life insurance do I need?" first, while semantic search goes straight to "Smoker and non-smoker rates". Keyword search wins on exact terms: for "irrevocable beneficiary" it ranks "Changing your beneficiary" first, where semantic search puts it second. Hybrid search gets both of those right and ties semantic search on first place and MRR, but it does worse on top 3: when keyword search ranks the right FAQ low or misses it, merging pushes it down. "Insurance that pays me if I'm too sick to work" is third with semantic search and seventh with hybrid.
 
 ## How it works
 
@@ -30,15 +30,15 @@ uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 .venv/bin/python test_demo.py
 .venv/bin/python demo.py --eval
-.venv/bin/python demo.py "Do I need a nurse visit and a blood test to get insured?"
+.venv/bin/python demo.py "I quit vaping last year. Can I get cheaper rates?"
 ```
 
-The first run downloads the embedding model (about 90 MB).
+The first run downloads the embedding model (about 90 MB). You need [uv](https://docs.astral.sh/uv/); on Windows use `.venv\Scripts\python`. The Hugging Face warning about unauthenticated requests is harmless.
 
 ## Notes
 
 - The FAQs are general information written for this demo. They are not advice and are not copied from any company.
 - 28 questions is a small test set, so read the numbers as a direction rather than a benchmark.
-- Embeddings don't handle negation well. "Lifelong coverage with guaranteed savings" should find whole life, but semantic and hybrid search rank universal life first, because its FAQ says its cash value is "not guaranteed".
+- Semantic search can miss the one word that decides a question. "Lifelong coverage with guaranteed savings" should find whole life, but semantic and hybrid search rank universal life first and whole life third.
 - Next steps: re-rank the top results with a cross-encoder, store vectors in pgvector for a real app, and test with real customer questions.
 - Built with Claude Code.
